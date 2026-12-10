@@ -35,6 +35,12 @@ some, and changed defaults; this file records every difference we hit, section b
 - The sandbox denies IAM introspection (`iam:SimulatePrincipalPolicy`, `iam:GetPolicy`), so the
   only way to learn whether 1.6.0's resources fit the event's permissions is to deploy.
 - 1.6.0 deploys resources declared only in the CDK stack even while `agentcore.json` is empty.
+  While it is empty, every `deploy` asks "declares no resources … will delete everything deployed
+  to target 'default'. Continue?": answering `y` redeploys the synthesized stack, CDK-only
+  resources included (the KB survived). The prompt goes away once 8.1 adds a runtime.
+- Telemetry is on by default; the dev shell sets `AGENTCORE_TELEMETRY_DISABLED=1`.
+- Deployed in Step 3: stack `AgentCore-gameprod-default`, KB `gameprod_rules` (MANAGED, ACTIVE),
+  data source `gameprod_rules_ds_pdf`; ingestion started by hand.
 - The workshop's CloudFormation role (`cdk-hnb659fds-cfn-exec-role-<account>-us-west-2`) is scoped
   to what 0.31.1's projects create; when 1.6.0 needs a resource kind 0.31.1 never made, expect
   `AccessDenied` there and mirror 0.31.1's construct instead.
