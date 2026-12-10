@@ -1,5 +1,12 @@
+import logging
 from strands import Agent
 from strands.vended_tools import http_request
+
+logging.getLogger("strands").setLevel(logging.DEBUG)
+logging.basicConfig(
+    format="%(levelname)s | %(name)s | %(message)s",
+    handlers=[logging.StreamHandler()],
+)
 
 agent = Agent(
     tools=[
