@@ -11,6 +11,65 @@
   zstd,
 }:
 
+let
+  # Same fetcher as pkgs/by-name/op/opencode (#589032): bun's package cache for every platform
+  # in bun.lock, normalized into a reproducible tarball; the build installs offline from it.
+  # Only difference: dontInstall/dontFixup, since agentcore-cli's source has a Makefile without
+  # an install target. Replace with the shared bun fetcher once one lands (draft: #376299).
+  fetchBunDeps =
+    {
+      pname,
+      src,
+      version,
+      hash ? lib.fakeHash,
+    }:
+    stdenv.mkDerivation {
+      pname = "${pname}-bun-deps";
+      inherit version src;
+
+      __structuredAttrs = true;
+      strictDeps = true;
+
+      impureEnvVars = lib.fetchers.proxyImpureEnvVars ++ [
+        "GIT_PROXY_COMMAND"
+        "SOCKS_SERVER"
+      ];
+
+      nativeBuildInputs = [
+        bun
+        writableTmpDirAsHomeHook
+        zstd
+      ];
+
+      dontConfigure = true;
+
+      buildPhase = ''
+        runHook preBuild
+
+        export BUN_INSTALL_CACHE_DIR=$(mktemp -d)/bun-cache
+        bun pm fetch --os='*' --cpu='*' --libc='*'
+        find "$BUN_INSTALL_CACHE_DIR" -mindepth 2 -maxdepth 3 -type l -delete
+        find "$BUN_INSTALL_CACHE_DIR" -mindepth 1 -maxdepth 2 -type d -empty -delete
+
+        mkdir -p $out
+        LC_ALL=C tar \
+          --sort=name \
+          --mtime="@$SOURCE_DATE_EPOCH" \
+          --owner=0 --group=0 --numeric-owner \
+          --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime \
+          --zstd -cf $out/bun-cache.tar.zst \
+          -C "$BUN_INSTALL_CACHE_DIR" .
+
+        runHook postBuild
+      '';
+
+      dontInstall = true;
+      dontFixup = true;
+
+      outputHash = hash;
+      outputHashMode = "recursive";
+    };
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "agentcore-cli";
   version = "1.7.0";
@@ -25,53 +84,9 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-AwlB3yHPMizmZPtIA3nPGzyW/DaOz0CjthDdJnwkXBU=";
   };
 
-  # Bun's package cache for every platform in bun.lock, so a single hash
-  # covers all systems; the build then installs offline from it.
-  bunDeps = stdenv.mkDerivation {
-    pname = "${finalAttrs.pname}-bun-deps";
-    inherit (finalAttrs) version src;
-
-    __structuredAttrs = true;
-    strictDeps = true;
-
-    impureEnvVars = lib.fetchers.proxyImpureEnvVars ++ [
-      "GIT_PROXY_COMMAND"
-      "SOCKS_SERVER"
-    ];
-
-    nativeBuildInputs = [
-      bun
-      writableTmpDirAsHomeHook
-      zstd
-    ];
-
-    dontConfigure = true;
-
-    buildPhase = ''
-      runHook preBuild
-
-      export BUN_INSTALL_CACHE_DIR=$(mktemp -d)/bun-cache
-      bun pm fetch --os='*' --cpu='*' --libc='*'
-      find "$BUN_INSTALL_CACHE_DIR" -mindepth 2 -maxdepth 3 -type l -delete
-      find "$BUN_INSTALL_CACHE_DIR" -mindepth 1 -maxdepth 2 -type d -empty -delete
-
-      mkdir -p $out
-      LC_ALL=C tar \
-        --sort=name \
-        --mtime="@$SOURCE_DATE_EPOCH" \
-        --owner=0 --group=0 --numeric-owner \
-        --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime \
-        --zstd -cf $out/bun-cache.tar.zst \
-        -C "$BUN_INSTALL_CACHE_DIR" .
-
-      runHook postBuild
-    '';
-
-    dontInstall = true;
-    dontFixup = true;
-
-    outputHash = "sha256-o5NZfitwDq2kStEBs+Pb1REH9e/9RJyu+LHRwbPm2F8=";
-    outputHashMode = "recursive";
+  bunDeps = fetchBunDeps {
+    inherit (finalAttrs) pname version src;
+    hash = "sha256-o5NZfitwDq2kStEBs+Pb1REH9e/9RJyu+LHRwbPm2F8=";
   };
 
   nativeBuildInputs = [
