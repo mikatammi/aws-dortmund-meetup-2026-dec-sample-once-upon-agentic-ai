@@ -89,6 +89,24 @@ Verified before deploying, with `agentcore build` on a scratch copy: runtimes `g
 `gameprod_characters`, `gameprod_conversations`; the env vars above; all four zips built for
 Python 3.14 (the three agents with the OpenTelemetry launcher, the dice server without).
 
+### Result (2026-12-10 21:22)
+
+One `agentcore deploy` (after the failed attempts rolled back): stack `UPDATE_COMPLETE`, runtimes
+`gameprod_diceserver`, `gameprod_characteragent`, `gameprod_rulesagent`, `gameprod_gamemaster` all
+`READY`, memories `gameprod_characters` and `gameprod_conversations`. Verified:
+
+- dice server: `agentcore invoke --runtime diceserver --content-type application/json --accept 'application/json, text/event-stream' --payload '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"roll_dice","arguments":{"faces":20}}}'` -> `{"result":8}`
+- Game Master (HTTP runtime; 1.6.0 takes `--payload`, 0.31.1 took the prompt as an argument):
+  `agentcore invoke --runtime gamemaster --session-id fantasy-campaign-test-of-chapter-8-4-0001 --payload '{"prompt": "…"}'`
+  -> a StoryOutput in about a minute: it discovered both A2A agents, rolled 24 + 2 dice on the
+  dice server, and the Character Agent stored Thorin in `gameprod_characters` (read back with
+  `list_memory_records`, stats matching the dice)
+- the AWS CLI's `bedrock-agentcore list-memory-records` wants `--namespace`; boto3's paginator takes
+  `namespacePath` as the workshop code does
+
+Caveat: rules answers come from the model until the KB ingestion reports `COMPLETE`
+(`query_rules` returns nothing before that).
+
 ## Cleanup
 
 See `WORKSHOP_CLEANUP.md` at the repo root: deleting the stack replaces the page's
