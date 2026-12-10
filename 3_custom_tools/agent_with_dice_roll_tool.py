@@ -1,9 +1,26 @@
-from strands import Agent
-# TODO: Step 1 - Import tool from strands
+import logging
+from strands import Agent, tool
 
-# TODO: Step 1 - Add the decorator to transform your function into a tool
+logging.getLogger("strands").setLevel(logging.DEBUG)
+logging.basicConfig(
+    format="%(levelname)s | %(name)s | %(message)s",
+    handlers=[logging.StreamHandler()],
+)
+
+# Step 1 - Add the decorator to transform your function into a tool
+@tool
 def roll_dice(faces: int = 6) -> int:
-    # TODO: Step 2 - Write a docstring with the description, an Args section and the return value
+    """Roll a single die with the given number of faces.
+
+    Use this for every die roll in the game, one call per die. For 4d6, call it four times.
+
+    Args:
+        faces: Number of faces on the die (e.g. 6 for a d6, 20 for a d20). Must be at least 1.
+
+    Returns:
+        The rolled value, an integer between 1 and faces.
+    """
+    # Step 2 - Write a docstring with the description, an Args section and the return value
 
     import random
 
@@ -16,7 +33,8 @@ def roll_dice(faces: int = 6) -> int:
 print(roll_dice.tool_spec)  # what Strands tells the model about your tool
 
 dice_master = Agent(
-    # TODO: Step 3 - Add the tool to the agent
+    # Step 3 - Add the tool to the agent
+    tools = [roll_dice],
     system_prompt="""You are Lady Luck, the mystical keeper of dice and fortune in fantasy role-playing adventures.
     You speak with theatrical flair and always announce dice rolls with appropriate drama.
     You know all about the game mechanics, ability scores, and can help players with character creation.
