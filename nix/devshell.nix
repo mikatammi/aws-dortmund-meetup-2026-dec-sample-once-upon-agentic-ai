@@ -33,6 +33,11 @@
         UV_PYTHON_DOWNLOADS = "never";
         # The AgentCore CLI sends usage telemetry unless told not to.
         AGENTCORE_TELEMETRY_DISABLED = "1";
+        # Workshop credentials only: hide ~/.aws from every AWS SDK/CLI in this
+        # shell, so a shell where sandbox.env was not sourced fails instead of
+        # falling back to a personal or company profile.
+        AWS_CONFIG_FILE = "/dev/null";
+        AWS_SHARED_CREDENTIALS_FILE = "/dev/null";
       };
 
       # A PYTHONPATH leaking in from the caller would shadow the env's
