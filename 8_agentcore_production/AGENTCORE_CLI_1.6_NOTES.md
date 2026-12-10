@@ -62,5 +62,7 @@ its deps built for `PYTHON_3_14` aarch64 Linux by the dev shell's uv.
 | "Failed to start ingestion … ongoing ingestion job" warning | does not happen: 1.x does not touch the KB |
 | `agentcore invoke call-tool --runtime diceserver --tool roll_dice --input '{"faces": 20}'` | no `call-tool`; send the MCP JSON-RPC yourself: `agentcore invoke --runtime diceserver --content-type application/json --accept 'application/json, text/event-stream' --payload '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"roll_dice","arguments":{"faces":20}}}'` (`--mcp-method`/`--mcp-name` only set HTTP headers) |
 | `agentcore logs --runtime diceserver --since 15m` | `agentcore logs runtime --name diceserver --since 15m` |
+| (0.31.1 wrote `"enableOtel": false` for the dice server) | 1.6.0 defaults `instrumentation.enableOtel` to **true**; the dice server ships no OpenTelemetry, so its runtime failed with "OpenTelemetry instrumentation executable not found". Set `"instrumentation": {"enableOtel": false}` on the diceserver entry |
+| (0.31.1 names: `gameprod_<name>`) | 1.6.0 names include the target (`gameprod_default_<name>`), which the workshop policies (`memory/gameprod_characters-*`) do not match. Top-level `"migratedFrom": "v1"` in `agentcore.json` restores the v0 names (the field `agentcore migrate` writes) |
 
 (8.2-8.4 to follow)
