@@ -96,7 +96,6 @@ stdenv.mkDerivation (finalAttrs: {
     zstd
   ];
 
-  # Lets patchShebangs point the scripts under node_modules at the runtime Node.
   buildInputs = [ nodejs ];
 
   # The update notice suggests `agentcore update`, which runs `npm install --global`.
