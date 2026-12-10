@@ -40,7 +40,9 @@
 
         # Stopgap until the AgentCore CLI is a Nix package: the pinned CLI is
         # npm-installed into a gitignored prefix at the repo root,
-        #   npm install -g --prefix .tools/agentcore @aws/agentcore@0.31.1
+        #   npm install -g --prefix .tools/agentcore @aws/agentcore@1.6.0
+        # (1.6.0 rather than the 0.31.1 the workshop pages assume; see the
+        # chapter 8 notes in the commit log for the translated commands.)
         PATH="$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.tools/agentcore/bin:$PATH"
         export PATH
       '';
