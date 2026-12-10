@@ -47,4 +47,20 @@ some, and changed defaults; this file records every difference we hit, section b
 
 ## Sections 8.1-8.4
 
-(filled in as we go)
+`agentcore add agent --type byo --code-location … --entrypoint …` is gone. `agentcore add runtime`
+writes the same `agentcore.json` entry, but scaffolds new code in `app/<name>/` (`main.py`): point
+`codeLocation`/`entrypoint` back at the brick folder afterwards. Verified on a scratch copy with
+`agentcore build`: `"codeLocation": "../diceserver/"` is accepted and the zip holds the server plus
+its deps built for `PYTHON_3_14` aarch64 Linux by the dev shell's uv.
+
+### 8.1 The dice server
+
+| Workshop (0.31.1) | 1.6.0 |
+|---|---|
+| `agentcore add agent --name diceserver --type byo --protocol MCP --language Python --code-location ../diceserver --entrypoint dice_roll_mcp_server.py` | `agentcore add runtime --name diceserver --language python --protocol MCP --network-mode PUBLIC`, `rm -r app/diceserver`, then set `codeLocation` = `../diceserver/` and `entrypoint` = `dice_roll_mcp_server.py` in `agentcore/agentcore.json` |
+| `agentcore deploy -y` | `agentcore deploy` (no empty-project prompt any more) |
+| "Failed to start ingestion … ongoing ingestion job" warning | does not happen: 1.x does not touch the KB |
+| `agentcore invoke call-tool --runtime diceserver --tool roll_dice --input '{"faces": 20}'` | no `call-tool`; send the MCP JSON-RPC yourself: `agentcore invoke --runtime diceserver --content-type application/json --accept 'application/json, text/event-stream' --payload '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"roll_dice","arguments":{"faces":20}}}'` (`--mcp-method`/`--mcp-name` only set HTTP headers) |
+| `agentcore logs --runtime diceserver --since 15m` | `agentcore logs runtime --name diceserver --since 15m` |
+
+(8.2-8.4 to follow)
