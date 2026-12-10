@@ -15,7 +15,7 @@ let
   # Same fetcher as pkgs/by-name/op/opencode (#589032): bun's package cache for every platform
   # in bun.lock, normalized into a reproducible tarball; the build installs offline from it.
   # Only difference: dontInstall/dontFixup, since agentcore-cli's source has a Makefile without
-  # an install target. Replace with the shared bun fetcher once one lands (draft: #376299).
+  # an install target.
   fetchBunDeps =
     {
       pname,
