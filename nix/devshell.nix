@@ -8,7 +8,10 @@
   }: let
     inherit (config.packages) venv;
   in {
-    devShells.default = pkgs.mkShell {
+    # NoCC: nothing here compiles (the env is prebuilt), and on darwin the CC
+    # stdenv exports DEVELOPER_DIR/SDKROOT for nixpkgs' apple-sdk, which breaks
+    # every /usr/bin xcrun shim: `git` fails with "tool 'git' not found".
+    devShells.default = pkgs.mkShellNoCC {
       packages = [
         # `python` on PATH is the Nix-built env: run the chapters with
         # `python 1_strands_basics/simple_agent.py`, no activation needed.
@@ -16,6 +19,7 @@
         # Only for changing the lock (`uv lock`); the shell never syncs.
         pkgs.uv
         pkgs.awscli2
+        pkgs.git
         config.treefmt.build.wrapper
       ];
 
