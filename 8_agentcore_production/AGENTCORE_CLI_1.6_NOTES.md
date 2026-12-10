@@ -20,9 +20,10 @@ some, and changed defaults; this file records every difference we hit, section b
 | `agentcore create --project-name gameprod --no-agent` | `agentcore create --name gameprod --skip-git` | `--project-name` -> `--name`; the default template `empty` replaces `--no-agent`; `--skip-git` stops it from `git init`-ing a nested repo inside this one |
 | `echo '{…permissionsBoundary…}' > gameprod/agentcore/cdk/cdk.context.json` | unchanged | 1.6.0 still generates an ordinary CDK app in `agentcore/cdk/` |
 | `aws s3 mb` / `aws s3 cp` of the PDF | unchanged | plain AWS CLI |
-| `agentcore add knowledge-base --name rules --description "Basic Rules" --source s3://$BUCKET/` | **removed in 1.x**; declared in `gameprod/agentcore/cdk/lib/cdk-stack.ts` instead | 1.6.0 can only *attach* an existing KB (`add gateway-connector --connector bedrock-knowledge-bases`). The generated stack is meant to be extended ("Add your own resources below it"): S3 Vectors bucket + index (1024-d, cosine), KB role, `gameprod-rules` KB (Titan Text Embeddings v2), S3 data source, outputs `RulesKnowledgeBaseId` / `RulesDataSourceId` |
+| `agentcore add knowledge-base --name rules --description "Basic Rules" --source s3://$BUCKET/` | **removed in 1.x**; declared in `gameprod/agentcore/cdk/lib/cdk-stack.ts` instead | 1.6.0 can only *attach* an existing KB (`add gateway-connector --connector bedrock-knowledge-bases`). The generated stack is meant to be extended ("Add your own resources below it"). It now mirrors what 0.31.1's construct deployed (`@aws/agentcore-cdk` 0.1.0-alpha.54, `AgentCoreKnowledgeBase`): a **managed** KB `gameprod_rules` (`Type: MANAGED`, Titan Text Embeddings v2; Bedrock stores the vectors), a `MANAGED_KNOWLEDGE_BASE_CONNECTOR` S3 data source, the same role policies; outputs `RulesKnowledgeBaseId` / `RulesDataSourceId`. A first attempt with an S3 Vectors store failed: the workshop's `cdk-…-cfn-exec-role` is not allowed `s3vectors:CreateVectorBucket` |
 | `agentcore deploy -y` | `agentcore deploy` | in 1.6.0 `--yes` means "confirm removing the stack when the project declares nothing"; never pass it casually |
-| (indexing starts with the KB) | `aws bedrock-agent start-ingestion-job --knowledge-base-id … --data-source-id …` | a CloudFormation data source does not ingest by itself |
+| (indexing starts with the KB) | `aws bedrock-agent start-ingestion-job --knowledge-base-id … --data-source-id …` | 0.31.1's CLI called StartIngestionJob after deploy; 1.x does not know about this KB |
+| (a failed first deploy) | just `agentcore deploy` again | a stack left in `ROLLBACK_COMPLETE` by a failed creation is deleted and recreated by CDK |
 
 ## Things that changed defaults
 
@@ -33,6 +34,10 @@ some, and changed defaults; this file records every difference we hit, section b
 - Project format is `"version": 2`; `agentcore migrate` converts a v0 (0.x) project.
 - The sandbox denies IAM introspection (`iam:SimulatePrincipalPolicy`, `iam:GetPolicy`), so the
   only way to learn whether 1.6.0's resources fit the event's permissions is to deploy.
+- 1.6.0 deploys resources declared only in the CDK stack even while `agentcore.json` is empty.
+- The workshop's CloudFormation role (`cdk-hnb659fds-cfn-exec-role-<account>-us-west-2`) is scoped
+  to what 0.31.1's projects create; when 1.6.0 needs a resource kind 0.31.1 never made, expect
+  `AccessDenied` there and mirror 0.31.1's construct instead.
 
 ## Sections 8.1-8.4
 
