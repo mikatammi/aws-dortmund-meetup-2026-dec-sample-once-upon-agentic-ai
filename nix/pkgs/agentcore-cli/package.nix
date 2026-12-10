@@ -5,7 +5,7 @@
   fetchFromGitHub,
   makeBinaryWrapper,
   nix-update-script,
-  nodejs_26,
+  nodejs,
   versionCheckHook,
   writableTmpDirAsHomeHook,
   zstd,
@@ -82,7 +82,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   # Lets patchShebangs point the scripts under node_modules at the runtime Node.
-  buildInputs = [ nodejs_26 ];
+  buildInputs = [ nodejs ];
 
   # The update notice suggests `agentcore update`, which runs `npm install --global`.
   postPatch = ''
@@ -123,9 +123,9 @@ stdenv.mkDerivation (finalAttrs: {
     cp -r dist node_modules package.json $libdir/
 
     # CDK projects are installed and synthesized with `npm`; prefer the user's own.
-    makeWrapper ${lib.getExe nodejs_26} $out/bin/agentcore \
+    makeWrapper ${lib.getExe nodejs} $out/bin/agentcore \
       --add-flags $libdir/dist/index.js \
-      --suffix PATH : ${lib.makeBinPath [ nodejs_26 ]}
+      --suffix PATH : ${lib.makeBinPath [ nodejs ]}
 
     runHook postInstall
   '';
