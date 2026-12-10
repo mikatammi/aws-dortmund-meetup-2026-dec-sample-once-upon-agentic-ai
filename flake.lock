@@ -34,6 +34,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-agentcore": {
+      "locked": {
+        "lastModified": 1796929910,
+        "narHash": "sha256-7kDhdmi11fN1jGwodLrbUL0ftvD/2Klm5RcIDlBuU3Q=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e072fde1872e390996b2580d01f71f0cbecff906",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e072fde1872e390996b2580d01f71f0cbecff906",
+        "type": "github"
+      }
+    },
     "nixpkgs-lib": {
       "locked": {
         "lastModified": 1785636265,
@@ -99,6 +115,7 @@
       "inputs": {
         "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs",
+        "nixpkgs-agentcore": "nixpkgs-agentcore",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "treefmt-nix": "treefmt-nix",

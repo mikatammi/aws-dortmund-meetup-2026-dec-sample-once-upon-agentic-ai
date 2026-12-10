@@ -26,6 +26,12 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    # nixpkgs master at the base of the agentcore-cli nixpkgs PR branch
+    # (~/nixpkgs-agentcore-cli). nix/pkgs/agentcore-cli/package.nix is a copy of
+    # that PR's package and is built against this exact revision, so the result
+    # is the same derivation as in the PR (same bun, same nodejs_26). Drop both
+    # once agentcore-cli is in nixpkgs.
+    nixpkgs-agentcore.url = "github:NixOS/nixpkgs/e072fde1872e390996b2580d01f71f0cbecff906";
     # Build backends (setuptools, hatchling, ...) for the sdists in the lock.
     pyproject-build-systems = {
       url = "github:pyproject-nix/build-system-pkgs";

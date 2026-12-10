@@ -14,6 +14,8 @@
         "uv.lock"
         "result"
         "result-*"
+        # A verbatim copy of the nixpkgs PR package (nixfmt-formatted); keep it identical.
+        "nix/pkgs/**"
       ];
 
       programs = {

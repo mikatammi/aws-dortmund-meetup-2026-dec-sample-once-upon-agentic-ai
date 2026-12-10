@@ -3,6 +3,7 @@
 {
   imports = [
     ./python.nix
+    ./agentcore-cli.nix
     ./checks.nix
     ./devshell.nix
     ./treefmt.nix

@@ -4,6 +4,7 @@
   perSystem = {
     pkgs,
     config,
+    nodejs-agentcore,
     ...
   }: let
     inherit (config.packages) venv;
@@ -20,8 +21,10 @@
         pkgs.uv
         pkgs.awscli2
         pkgs.git
-        # Chapter 8's AgentCore CLI and the CDK project it generates.
-        pkgs.nodejs_24
+        # Chapter 8: the AgentCore CLI (Nix-built, see nix/agentcore-cli.nix) and
+        # the Node 26 it runs on, whose npm installs the generated CDK project.
+        config.packages.agentcore-cli
+        nodejs-agentcore
         config.treefmt.build.wrapper
       ];
 
@@ -45,18 +48,10 @@
       shellHook = ''
         unset PYTHONPATH
 
-        # Stopgap until the AgentCore CLI is a Nix package: the pinned CLI is
-        # npm-installed into a gitignored prefix at the repo root,
-        #   npm install -g --prefix .tools/agentcore @aws/agentcore@1.6.0
-        # (1.6.0 rather than the 0.31.1 the workshop pages assume; see the
-        # chapter 8 notes in the commit log for the translated commands.)
-        repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-        PATH="$repo_root/.tools/agentcore/bin:$PATH"
-        export PATH
-        # Keep npm's download cache in the repo too (not ~/.npm), so cleaning up
-        # after the workshop is `rm -rf .tools` plus the CDK project's node_modules.
-        export npm_config_cache="$repo_root/.tools/npm-cache"
-        unset repo_root
+        # npm (the CLI's CDK installs) keeps its download cache in the repo, not
+        # ~/.npm, so cleaning up after the workshop is `rm -rf .tools` plus the
+        # CDK project's node_modules.
+        export npm_config_cache="$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.tools/npm-cache"
       '';
     };
   };
