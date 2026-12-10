@@ -227,3 +227,6 @@ rules_knowledge_base/
 # Nix build outputs
 result
 result-*
+
+# Stopgap npm prefix for the AgentCore CLI (Chapter 8), see nix/devshell.nix
+.tools/
