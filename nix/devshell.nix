@@ -31,6 +31,8 @@
         UV_NO_SYNC = "1";
         UV_PYTHON = "${venv}/bin/python";
         UV_PYTHON_DOWNLOADS = "never";
+        # The AgentCore CLI sends usage telemetry unless told not to.
+        AGENTCORE_TELEMETRY_DISABLED = "1";
       };
 
       # A PYTHONPATH leaking in from the caller would shadow the env's
