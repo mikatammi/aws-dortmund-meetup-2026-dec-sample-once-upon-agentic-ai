@@ -103,7 +103,9 @@ ipython_config.py
 # This workshop deliberately does NOT track uv.lock: each participant runs `uv sync` once
 # and installs against the latest compatible versions of the SDK. This keeps the workshop
 # aligned with the current Strands API instead of freezing an ever-aging snapshot.
-uv.lock
+# (workshop branch: tracked after all, because the Nix flake builds its Python env from
+# it purely, via uv2nix. Refresh it with `uv lock --upgrade` to follow the SDK.)
+#uv.lock
 
 # poetry
 #   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
@@ -221,3 +223,7 @@ rules_knowledge_base/
 *_agentcore_*/**/.cli/
 # Re-include the CDK stack sources (root "lib/" rule would hide them)
 !*_agentcore_*/**/cdk/lib/
+
+# Nix build outputs
+result
+result-*

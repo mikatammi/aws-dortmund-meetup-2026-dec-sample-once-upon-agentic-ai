@@ -48,4 +48,7 @@ dependencies = [
 required-environments = [
 #"sys_platform == 'darwin' and platform_machine == 'x86_64'",
 "sys_platform == 'darwin' and platform_machine == 'x86_64' and python_full_version < '3.14'",
+# Apple Silicon: uv2nix (flake.nix) treats this list as the supported platforms and
+# refuses to build on any machine not matched here.
+"sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
