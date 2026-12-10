@@ -1,5 +1,5 @@
 import { AgentCoreApplication, type AgentCoreApplicationProps } from '@aws/agentcore-cdk';
-import { Aws, CfnOutput, CfnResource, Stack, type StackProps } from 'aws-cdk-lib';
+import { Aws, CfnOutput, CfnResource, Fn, Stack, type StackProps } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import { Construct } from 'constructs';
 
@@ -101,6 +101,24 @@ export class AgentCoreStack extends Stack {
     // base, so start it by hand (aws bedrock-agent start-ingestion-job) with these two ids.
     new CfnOutput(this, 'RulesKnowledgeBaseId', { value: rulesKb.ref });
     new CfnOutput(this, 'RulesDataSourceId', { value: rulesSource.getAtt('DataSourceId').toString() });
+
+    // Wiring that the workshop pages do by hand between deploys (8.3 Step 2, 8.4 Step 3), done here
+    // so a single `agentcore deploy` creates and connects all four bricks:
+    // - the Rules Agent gets the knowledge base id (`KNOWLEDGE_BASE_RULES_ID`);
+    // - the Game Master gets the URLs of the other three runtimes, which only exist at deploy time.
+    // `invocationUrl` ends in `?qualifier=DEFAULT`; drop it, since the A2A client appends
+    // `/.well-known/agent-card.json` to the URL. The IAM rights stay in the bricks'
+    // additionalPolicies (kb-policy.json, invoke-policy.json), as on the pages.
+    const app = this.application;
+    const baseUrl = (runtime: string) => Fn.select(0, Fn.split('?', app.runtime(runtime).invocationUrl));
+    app.runtime('rulesagent').addEnvironmentVariable('KNOWLEDGE_BASE_RULES_ID', rulesKb.ref);
+    app.runtime('gamemaster')
+      .addEnvironmentVariable('DICE_SERVER_URL', baseUrl('diceserver'))
+      .addEnvironmentVariable('CHARACTER_AGENT_URL', baseUrl('characteragent'))
+      .addEnvironmentVariable('RULES_AGENT_URL', baseUrl('rulesagent'));
+    for (const runtime of ['diceserver', 'characteragent', 'rulesagent', 'gamemaster']) {
+      new CfnOutput(this, `${runtime}Url`, { value: baseUrl(runtime) });
+    }
 
     // Example: give a runtime a DynamoDB table.
     //

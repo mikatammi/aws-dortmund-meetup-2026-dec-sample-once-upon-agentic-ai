@@ -65,4 +65,31 @@ its deps built for `PYTHON_3_14` aarch64 Linux by the dev shell's uv.
 | (0.31.1 wrote `"enableOtel": false` for the dice server) | 1.6.0 defaults `instrumentation.enableOtel` to **true**; the dice server ships no OpenTelemetry, so its runtime failed with "OpenTelemetry instrumentation executable not found". Set `"instrumentation": {"enableOtel": false}` on the diceserver entry |
 | (0.31.1 names: `gameprod_<name>`) | 1.6.0 names include the target (`gameprod_default_<name>`), which the workshop policies (`memory/gameprod_characters-*`) do not match. Top-level `"migratedFrom": "v1"` in `agentcore.json` restores the v0 names (the field `agentcore migrate` writes) |
 
-(8.2-8.4 to follow)
+### 8.2-8.4, deployed in one go
+
+The pages deploy one brick per section and hand-copy each runtime URL (and the KB id) into the
+next brick's configuration. Here all four bricks go out in a single `agentcore deploy`; the wiring
+is done in `cdk-stack.ts` from deploy-time values instead.
+
+| Workshop (0.31.1) | 1.6.0 |
+|---|---|
+| `agentcore add memory --name characters --expiry 365` | `agentcore add memory --name characters --event-expiry-duration 365` |
+| `agentcore add memory --name conversations` | unchanged |
+| `agentcore add agent --name characteragent --type byo --protocol A2A --framework Strands --model-provider Bedrock --language Python --code-location ../characteragent --entrypoint character_agent.py` | `agentcore add runtime --name characteragent --language python --protocol A2A --network-mode PUBLIC`, `rm -r app/characteragent`, then `codeLocation`/`entrypoint` by hand (no `--framework`/`--model-provider` needed) |
+| same for `rulesagent` (A2A) and `gamemaster` (`--protocol HTTP`) | same pattern |
+| `"additionalPolicies": ["memory-policy.json"]` (and `kb-policy.json`, `invoke-policy.json`) added by hand | unchanged; paths still resolve against the runtime's code folder |
+| `"envVars": [{"name": "KNOWLEDGE_BASE_RULES_ID", "value": "<id>"}]` | `runtime('rulesagent').addEnvironmentVariable('KNOWLEDGE_BASE_RULES_ID', rulesKb.ref)` in `cdk-stack.ts` |
+| Game Master `envVars` with the three runtime URLs copied from `agentcore status` | `runtime('gamemaster').addEnvironmentVariable(..., <runtime>.invocationUrl)` in `cdk-stack.ts`; the URL is cut before `?qualifier=DEFAULT` because the A2A client appends `/.well-known/agent-card.json`; the stack also outputs the four URLs |
+| `MEMORY_CHARACTERS_ID` / `MEMORY_CONVERSATIONS_ID` set by the CLI | unchanged: 1.6.0 keeps the v0 variable names, and still binds every memory to every runtime |
+| `agentcore run ingest` | gone; `aws bedrock-agent start-ingestion-job` |
+| `agentcore status` lists the KB and its ingestion | the KB is not a project resource any more; `aws bedrock-agent list-ingestion-jobs --knowledge-base-id … --data-source-id …` |
+
+Verified before deploying, with `agentcore build` on a scratch copy: runtimes `gameprod_diceserver`,
+`gameprod_characteragent`, `gameprod_rulesagent`, `gameprod_gamemaster`; memories
+`gameprod_characters`, `gameprod_conversations`; the env vars above; all four zips built for
+Python 3.14 (the three agents with the OpenTelemetry launcher, the dice server without).
+
+## Cleanup
+
+See `WORKSHOP_CLEANUP.md` at the repo root: deleting the stack replaces the page's
+`agentcore remove all -y` + `agentcore deploy -y`, since the KB lives in the CDK code.

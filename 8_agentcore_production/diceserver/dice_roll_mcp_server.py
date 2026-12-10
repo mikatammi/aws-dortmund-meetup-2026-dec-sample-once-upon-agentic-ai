@@ -4,7 +4,8 @@ from mcp.server import FastMCP
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
-# TODO: Step 1 - Create the MCP server as mcp, listening on all interfaces, on the default port, with stateless HTTP
+# Step 1 - Create the MCP server as mcp, listening on all interfaces, on the default port, with stateless HTTP
+mcp = FastMCP(host="0.0.0.0", stateless_http=True)
 
 @mcp.tool()
 def roll_dice(faces: int = 6) -> int:
